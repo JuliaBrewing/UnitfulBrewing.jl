@@ -76,7 +76,20 @@ julia> uconvert(u"vols", 5u"g/l", CarbonationDensity())
 2.529084471421345 vols
 ```
 
+## Bitterness and density
+
+The IBU is defined by an absorbance measurement, with a factor chosen so that it approximately equals the concentration of iso-alpha acids in mg/l. [`BitternessDensity`](@ref) implements this, so that 1 IBU is equivalent to 1 mg/l of iso-alpha acids:
+
+```jldoctest
+julia> uconvert(u"mg/l", 35u"IBU", BitternessDensity())
+35 mg L⁻¹
+
+julia> uconvert(u"IBU", 0.02u"g/l", BitternessDensity())
+20.0 IBU
+```
+
+This is an approximation: other compounds also absorb at the wavelength used, so the IBU tends to overestimate the iso-alpha acids, for instance in aged or heavily dry-hopped beers.
+
 ## Not yet implemented
 
-- An equivalence between bitterness in `IBU` and the concentration of iso-alpha acids in mg/l, with 1 IBU equivalent to 1 mg/l.
 - Volumes of gases other than CO₂, such as N₂ for nitro beers.

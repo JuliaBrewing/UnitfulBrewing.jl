@@ -11,6 +11,7 @@ SugarGravity
 SugarGravityQuad
 DensityConcentration
 CarbonationDensity
+BitternessDensity
 ```
 
 ## Internals
