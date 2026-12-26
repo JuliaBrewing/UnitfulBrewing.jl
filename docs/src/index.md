@@ -4,7 +4,7 @@ DocTestSetup = :(using Unitful, UnitfulBrewing)
 
 # UnitfulBrewing.jl
 
-A supplemental units package for [Unitful.jl](https://github.com/JuliaPhysics/Unitful.jl), with the units used in beer brewing: sugar content and gravity, color, bitterness, diastatic power, carbonation, pH, and US, imperial and culinary volumes.
+A supplemental units package for [Unitful.jl](https://github.com/JuliaPhysics/Unitful.jl), with the units used in beer brewing: sugar content and gravity, color, bitterness, diastatic power, carbonation and other dissolved gases, pH, and US, imperial and culinary volumes.
 
 It also defines *equivalences*, via [UnitfulEquivalences.jl](https://github.com/sostock/UnitfulEquivalences.jl), for converting between quantities that measure different things but are commonly used interchangeably in brewing, such as degrees Plato and specific gravity.
 
@@ -36,7 +36,7 @@ julia> uconvert(u"EBC", 10u"SRM")
 julia> uconvert(u"sg", 12u"°P", SugarGravity())
 1.048582995951417 sg
 
-julia> uconvert(u"g/l", 2.5u"vols", CarbonationDensity())
+julia> uconvert(u"g/l", 2.5u"volsCO2", CarbonationDensity())
 4.9425 g L⁻¹
 ```
 

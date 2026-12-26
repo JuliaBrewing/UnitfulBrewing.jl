@@ -53,11 +53,23 @@ using Test
     @test uconvert(u"°L", 0u"SRM") == (7600//13546)u"°L"
     @test uconvert(u"°L", 20u"SRM") == (207600//13546)u"°L"
 
-    # carbonation
+    # dissolved gases
     @test UnitfulBrewing.𝐂𝐁*UnitfulBrewing.𝐂𝐁 === UnitfulBrewing.𝐂𝐁^2
+    @test UnitfulBrewing.𝐍𝐆*UnitfulBrewing.𝐍𝐆 === UnitfulBrewing.𝐍𝐆^2
+    @test UnitfulBrewing.𝐃𝐆*UnitfulBrewing.𝐃𝐆 === UnitfulBrewing.𝐃𝐆^2
     @test @macroexpand(u"vols") == u"vols"
-    @test dimension(u"vols") == UnitfulBrewing.𝐂𝐁
+    @test @macroexpand(u"volsCO2") == u"volsCO₂"
+    @test @macroexpand(u"volsN2") == u"volsN₂"
+    @test dimension(u"volsCO2") == UnitfulBrewing.𝐂𝐁
+    @test dimension(u"volsN2") == UnitfulBrewing.𝐍𝐆
+    @test dimension(u"vols") == UnitfulBrewing.𝐃𝐆
     @test_throws Unitful.DimensionError uconvert(NoUnits, 1u"vols")
+    @test_throws Unitful.DimensionError uconvert(NoUnits, 1u"volsCO2")
+    # different gases cannot be mixed up
+    @test_throws Unitful.DimensionError 1u"volsCO2" + 1u"volsN2"
+    @test_throws Unitful.DimensionError 1u"volsCO2" + 1u"vols"
+    @test_throws Unitful.DimensionError uconvert(u"volsCO2", 1u"volsN2")
+    @test_throws Unitful.DimensionError uconvert(u"vols", 1u"volsCO2")
 
     # pH
     @test [1,2,3]u"pwrH" == u"pH⁺" * [1,2,3]
@@ -91,10 +103,29 @@ end
     @test uconvert(u"°P", 40u"gu", SugarGravityQuad()) ≈ 9.99u"°P" (atol = 0.01u"°P")
 
     # carbonation and density of CO₂
-    @test uconvert(u"g/l", 1u"vols", CarbonationDensity()) ≈ 1.977u"g/l"
-    @test uconvert(u"g/l", 2.5u"vols", CarbonationDensity()) ≈ 4.9425u"g/l"
-    @test uconvert(u"vols", 1.977u"g/l", CarbonationDensity()) ≈ 1u"vols"
-    @test uconvert(u"vols", 4.9425u"kg/m^3", CarbonationDensity()) ≈ 2.5u"vols"
+    @test uconvert(u"g/l", 1u"volsCO2", CarbonationDensity()) ≈ 1.977u"g/l"
+    @test uconvert(u"g/l", 2.5u"volsCO2", CarbonationDensity()) ≈ 4.9425u"g/l"
+    @test uconvert(u"volsCO2", 1.977u"g/l", CarbonationDensity()) ≈ 1u"volsCO2"
+    @test uconvert(u"volsCO₂", 4.9425u"kg/m^3", CarbonationDensity()) ≈ 2.5u"volsCO2"
+
+    # nitrogenation and density of N₂
+    @test uconvert(u"g/l", 1u"volsN2", NitrogenationDensity()) ≈ 1.2506u"g/l"
+    @test uconvert(u"mg/l", 0.02u"volsN₂", NitrogenationDensity()) ≈ 25.012u"mg/l"
+    @test uconvert(u"volsN2", 1.2506u"g/l", NitrogenationDensity()) ≈ 1u"volsN2"
+
+    # each density equivalence only applies to its own gas
+    @test_throws ArgumentError uconvert(u"g/l", 1u"volsN2", CarbonationDensity())
+    @test_throws ArgumentError uconvert(u"g/l", 1u"volsCO2", NitrogenationDensity())
+    @test_throws ArgumentError uconvert(u"volsCO2", 25u"mg/l", NitrogenationDensity())
+    @test_throws ArgumentError uconvert(u"g/l", 1u"vols", CarbonationDensity())
+
+    # volumes of each gas and of dissolved gas in total
+    @test uconvert(u"vols", 1u"volsCO2", GasVolume()) == 1u"vols"
+    @test uconvert(u"vols", 1u"volsN2", GasVolume()) == 1u"vols"
+    @test uconvert(u"volsCO2", 2.5u"vols", GasVolume()) == 2.5u"volsCO2"
+    @test uconvert(u"volsN2", 0.02u"vols", GasVolume()) == 0.02u"volsN2"
+    @test uconvert(u"vols", 1.2u"volsCO2", GasVolume()) +
+        uconvert(u"vols", 0.02u"volsN2", GasVolume()) ≈ 1.22u"vols"
 
     # bitterness and density of iso-alpha acids
     @test uconvert(u"mg/l", 1u"IBU", BitternessDensity()) === 1u"mg/l"

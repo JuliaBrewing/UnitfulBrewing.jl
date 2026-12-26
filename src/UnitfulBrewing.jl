@@ -7,7 +7,7 @@ beer brewing units, and with equivalences, via
 between quantities that are used interchangeably in brewing.
 
 The units are available through Unitful's `u"..."` string macro once the
-package is loaded, e.g. `u"°P"`, `u"SRM"` or `u"vols"`.
+package is loaded, e.g. `u"°P"`, `u"SRM"` or `u"volsCO2"`.
 
 The sources of the definitions and relations are given next to them, in the
 docstrings, and in the page "References" of the documentation.
@@ -20,7 +20,7 @@ using UnitfulEquivalences: Equivalence, dimtype, @eqrelation
 import UnitfulEquivalences: edconvert
 
 export DensityConcentration, SugarGravity, SugarGravityQuad, CarbonationDensity,
-    BitternessDensity
+    NitrogenationDensity, GasVolume, BitternessDensity
 
 # New dimensions
 @dimension 𝐂𝐋   "𝐂𝐋"     Color
@@ -28,6 +28,8 @@ export DensityConcentration, SugarGravity, SugarGravityQuad, CarbonationDensity,
 @dimension 𝐁𝐓   "𝐁𝐓"     Bitterness
 @dimension 𝐒𝐂   "𝐒𝐂"     SugarContents
 @dimension 𝐂𝐁   "𝐂𝐁"     Carbonation
+@dimension 𝐍𝐆   "𝐍𝐆"     Nitrogenation
+@dimension 𝐃𝐆   "𝐃𝐆"     DissolvedGas
 
 # Time units: adding beerjson symbols as alias to Unitful symbols
 const sec = Unitful.s
@@ -109,10 +111,17 @@ const Lovi = °L
 const Lovibond = °L
 const ebc = EBC
 
-# Carbonation units
-# Volumes of CO₂ (at 0 °C and 1 atm) dissolved per volume of beer, as the
-# BeerJSON unit "vols" (BeerJSON schema, https://github.com/beerjson/beerjson)
-@refunit    vols    "vols"      VolumesOfCO2        𝐂𝐁                  false
+# Dissolved gas units
+# Volumes of gas (at 0 °C and 1 atm) dissolved per volume of beer. Each gas has a
+# dimension of its own, so that volumes of different gases cannot be mixed up, and
+# `vols` counts volumes of any gas; convert between them with GasVolume.
+# The BeerJSON unit "vols" (BeerJSON schema, https://github.com/beerjson/beerjson)
+# is for carbonation, i.e. volumes of CO₂, which is volsCO2 here.
+@refunit    volsCO2 "volsCO₂"   VolumesOfCO2        𝐂𝐁                  false
+@refunit    volsN2  "volsN₂"    VolumesOfN2         𝐍𝐆                  false
+@refunit    vols    "vols"      VolumesOfGas        𝐃𝐆                  false
+const volsCO₂ = volsCO2
+const volsN₂ = volsN2
 
 # International Bitterness Unit
 # Ref: ASBC Methods of Analysis, Beer-23 (Beer Bitterness), and EBC Analytica 9.8
@@ -225,8 +234,10 @@ struct DensityConcentration <: Equivalence end
     CarbonationDensity()
 
 Equivalence to convert between carbonation, in volumes of CO₂ per volume of
-beer (`vols`), and the density of dissolved CO₂, using the density of CO₂ at
-0 °C and 1 atm, so that 1 vols is equivalent to 1.977 g/L.
+beer (`volsCO2`), and the density of dissolved CO₂, using the density of CO₂ at
+0 °C and 1 atm, so that 1 volsCO2 is equivalent to 1.977 g/L.
+
+See also [`NitrogenationDensity`](@ref) and [`GasVolume`](@ref).
 
 # References
 
@@ -236,15 +247,70 @@ beer (`vols`), and the density of dissolved CO₂, using the density of CO₂ at
 # Examples
 
 ```jldoctest
-julia> uconvert(u"g/l", 2.5u"vols", CarbonationDensity())
+julia> uconvert(u"g/l", 2.5u"volsCO2", CarbonationDensity())
 4.9425 g L⁻¹
-julia> uconvert(u"vols", 5u"g/l", CarbonationDensity())
-2.529084471421345 vols
+julia> uconvert(u"volsCO2", 5u"g/l", CarbonationDensity())
+2.529084471421345 volsCO₂
 ```
 """
 struct CarbonationDensity <: Equivalence end
 
-@eqrelation CarbonationDensity Unitful.Density / Carbonation = 1.977u"g/l" / vols
+@eqrelation CarbonationDensity Unitful.Density / Carbonation = 1.977u"g/l" / volsCO2
+
+"""
+    NitrogenationDensity()
+
+Equivalence to convert between nitrogenation, in volumes of N₂ per volume of
+beer (`volsN2`), and the density of dissolved N₂, as in nitro beers, using the
+density of N₂ at 0 °C and 1 atm, so that 1 volsN2 is equivalent to 1.2506 g/L.
+
+See also [`CarbonationDensity`](@ref) and [`GasVolume`](@ref).
+
+# References
+
+- The density of gaseous N₂ at 0 °C and 1 atm, 1.2506 kg/m³, e.g. in the CRC
+  Handbook of Chemistry and Physics.
+
+# Examples
+
+```jldoctest
+julia> uconvert(u"mg/l", 0.02u"volsN2", NitrogenationDensity())
+25.012 mg L⁻¹
+julia> uconvert(u"volsN2", 25u"mg/l", NitrogenationDensity())
+0.019990404605789224 volsN₂
+```
+"""
+struct NitrogenationDensity <: Equivalence end
+
+@eqrelation NitrogenationDensity Unitful.Density / Nitrogenation = 1.2506u"g/l" / volsN2
+
+"""
+    GasVolume()
+
+Equivalence to convert between the volumes of a specific dissolved gas, such as
+`volsCO2` or `volsN2`, and volumes of dissolved gas of any kind, `vols`, with
+1 volsCO2 or 1 volsN2 equivalent to 1 vols.
+
+Each gas has a dimension of its own, so that volumes of different gases cannot
+be added or converted into each other by accident. Use this equivalence to
+obtain the total volume of dissolved gas, e.g. in a nitro beer, or to state
+which gas a quantity in `vols` refers to.
+
+# Examples
+
+```jldoctest
+julia> co2, n2 = 1.2u"volsCO2", 0.02u"volsN2";
+
+julia> uconvert(u"vols", co2, GasVolume()) + uconvert(u"vols", n2, GasVolume())
+1.22 vols
+julia> uconvert(u"volsCO2", 2.5u"vols", GasVolume())
+2.5 volsCO₂
+```
+"""
+struct GasVolume <: Equivalence end
+
+@eqrelation GasVolume DissolvedGas / Carbonation = 1vols / volsCO2
+@eqrelation GasVolume DissolvedGas / Nitrogenation = 1vols / volsN2
 
 """
     BitternessDensity()

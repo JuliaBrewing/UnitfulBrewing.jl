@@ -61,13 +61,17 @@ Where no original source was found, this is said explicitly.
   sheet E-MASTP,
   <https://prod-docs.megazyme.com/documents/Data_Sheet/E-MASTP_DATA.pdf>.
 
-## Carbonation
+## Dissolved gases
 
-- **`vols`**: volumes of CO₂, at 0 °C and 1 atm, per volume of beer, as in the BeerJSON
-  schema, <https://github.com/beerjson/beerjson>.
+- **`volsCO2`**: volumes of CO₂, at 0 °C and 1 atm, per volume of beer, which is what the
+  carbonation unit `"vols"` of the BeerJSON schema measures,
+  <https://github.com/beerjson/beerjson>. `volsN2` and `vols` are defined in the same way,
+  for N₂ and for any gas.
 - **[`CarbonationDensity`](@ref)**: uses the density of gaseous CO₂ at 0 °C and 1 atm,
   1.977 kg/m³ (CRC Handbook of Chemistry and Physics), which follows from its molar mass of
   44.009 g/mol.
+- **[`NitrogenationDensity`](@ref)**: uses the density of gaseous N₂ at 0 °C and 1 atm,
+  1.2506 kg/m³ (CRC Handbook of Chemistry and Physics).
 
 ## Concentrations
 

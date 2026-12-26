@@ -11,6 +11,8 @@ SugarGravity
 SugarGravityQuad
 DensityConcentration
 CarbonationDensity
+NitrogenationDensity
+GasVolume
 BitternessDensity
 ```
 

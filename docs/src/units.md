@@ -14,7 +14,9 @@ UnitfulBrewing adds the following dimensions to the ones in Unitful:
 | `𝐂𝐋`      | Color          | `SRM`          |
 | `𝐁𝐓`      | Bitterness     | `IBU`          |
 | `𝐃𝐏`      | Diastatic power | `°Lintner`    |
-| `𝐂𝐁`      | Carbonation    | `vols`         |
+| `𝐂𝐁`      | Carbonation (dissolved CO₂) | `volsCO2` |
+| `𝐍𝐆`      | Nitrogenation (dissolved N₂) | `volsN2` |
+| `𝐃𝐆`      | Dissolved gas (any gas) | `vols` |
 
 Each one is a dimension of its own, so, for instance, a color cannot be accidentally added to a bitterness or converted to a plain number.
 
@@ -81,13 +83,29 @@ julia> uconvert(u"°Lintner", 19u"°WK")
 10//1 °Lintner
 ```
 
-## Carbonation
+## Dissolved gases
 
-| Unit   | Name           | Definition |
-|:------ |:-------------- |:---------- |
-| `vols` | volumes of CO₂ | reference unit for `𝐂𝐁`: volumes of CO₂, at 0 °C and 1 atm, dissolved per volume of beer |
+These are volumes of gas, at 0 °C and 1 atm, dissolved per volume of beer.
 
-`vols` is the unit used for carbonation by [BeerJSON](https://github.com/beerjson/beerjson). Use the equivalence [`CarbonationDensity`](@ref) to convert to and from the mass of CO₂ per volume, in g/l.
+| Unit      | Name                 | Definition |
+|:--------- |:-------------------- |:---------- |
+| `volsCO2` | volumes of CO₂       | reference unit for `𝐂𝐁` |
+| `volsN2`  | volumes of N₂        | reference unit for `𝐍𝐆` |
+| `vols`    | volumes of gas       | reference unit for `𝐃𝐆`, for any gas |
+
+`volsCO₂` and `volsN₂` are aliases of `volsCO2` and `volsN2`.
+
+Each gas has a dimension of its own, so that volumes of different gases cannot be added or converted into each other by accident:
+
+```jldoctest
+julia> 1u"volsCO2" + 1u"volsN2"
+ERROR: DimensionError: 1 volsCO₂ and 1 volsN₂ are not dimensionally compatible.
+[...]
+```
+
+Use the equivalence [`GasVolume`](@ref) to convert them to and from `vols`, e.g. to get the total volume of dissolved gas, and [`CarbonationDensity`](@ref) and [`NitrogenationDensity`](@ref) to convert to and from the mass of gas per volume, in g/l; see [Equivalences](equivalences.md).
+
+The carbonation unit `"vols"` of [BeerJSON](https://github.com/beerjson/beerjson) measures volumes of CO₂, that is, `volsCO2`.
 
 ## Concentration
 
