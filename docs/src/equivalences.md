@@ -64,16 +64,46 @@ julia> uconvert(u"ppm", 1u"g/l", DensityConcentration())
 1000.0 ppm
 ```
 
-## Carbonation and density
+## Dissolved gases and density
 
-Carbonation is usually given in volumes of CO₂ per volume of beer (`vols`), but sometimes as the mass of dissolved CO₂ per volume, in g/l. [`CarbonationDensity`](@ref) relates these using the density of CO₂ at 0 °C and 1 atm, so that 1 vols is equivalent to 1.977 g/l:
+Carbonation is usually given in volumes of CO₂ per volume of beer (`volsCO2`), but sometimes as the mass of dissolved CO₂ per volume, in g/l. [`CarbonationDensity`](@ref) relates these using the density of CO₂ at 0 °C and 1 atm, so that 1 volsCO2 is equivalent to 1.977 g/l:
 
 ```jldoctest
-julia> uconvert(u"g/l", 2.5u"vols", CarbonationDensity())
+julia> uconvert(u"g/l", 2.5u"volsCO2", CarbonationDensity())
 4.9425 g L⁻¹
 
-julia> uconvert(u"vols", 5u"g/l", CarbonationDensity())
-2.529084471421345 vols
+julia> uconvert(u"volsCO2", 5u"g/l", CarbonationDensity())
+2.529084471421345 volsCO₂
+```
+
+Nitro beers also contain dissolved N₂, usually a few tens of mg/l. [`NitrogenationDensity`](@ref) relates volumes of N₂ (`volsN2`) to their mass per volume, using the density of N₂ at 0 °C and 1 atm, so that 1 volsN2 is equivalent to 1.2506 g/l:
+
+```jldoctest
+julia> uconvert(u"mg/l", 0.02u"volsN2", NitrogenationDensity())
+25.012 mg L⁻¹
+
+julia> uconvert(u"volsN2", 25u"mg/l", NitrogenationDensity())
+0.019990404605789224 volsN₂
+```
+
+Each of these equivalences applies only to its own gas, so, for instance, volumes of N₂ cannot be converted with the density of CO₂.
+
+## Dissolved gas in total
+
+Since each gas has a dimension of its own, volumes of different gases cannot be added directly. [`GasVolume`](@ref) converts the volumes of each gas to and from volumes of dissolved gas of any kind, `vols`, with 1 volsCO2 or 1 volsN2 equivalent to 1 vols. For example, for the total volume of gas in a nitro beer:
+
+```jldoctest
+julia> co2, n2 = 1.2u"volsCO2", 0.02u"volsN2";
+
+julia> uconvert(u"vols", co2, GasVolume()) + uconvert(u"vols", n2, GasVolume())
+1.22 vols
+```
+
+Converting from `vols` to the volumes of a specific gas states which gas it is:
+
+```jldoctest
+julia> uconvert(u"volsCO2", 2.5u"vols", GasVolume())
+2.5 volsCO₂
 ```
 
 ## Bitterness and density
@@ -90,6 +120,3 @@ julia> uconvert(u"IBU", 0.02u"g/l", BitternessDensity())
 
 This is an approximation: other compounds also absorb at the wavelength used, so the IBU tends to overestimate the iso-alpha acids, for instance in aged or heavily dry-hopped beers.
 
-## Not yet implemented
-
-- Volumes of gases other than CO₂, such as N₂ for nitro beers.

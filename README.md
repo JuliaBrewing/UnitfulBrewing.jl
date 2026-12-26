@@ -17,7 +17,9 @@ We add the following dimensions and units in this package:
   - 𝐃𝐏 for Diastatic Power
   - 𝐁𝐓 for Bitterness
   - 𝐒𝐂 for Sugar Contents
-  - 𝐂𝐁 for Carbonation
+  - 𝐂𝐁 for Carbonation (dissolved CO₂)
+  - 𝐍𝐆 for Nitrogenation (dissolved N₂)
+  - 𝐃𝐆 for Dissolved Gas (any gas)
 
 - Units:
   - Sugar contents:
@@ -39,8 +41,11 @@ We add the following dimensions and units in this package:
     - `°WK`, standing for Windisch–Kolbach units, an affine unit which is related to degrees Lintner by `°WK = 3.5 °Lintner - 16`.
   - Concentration units:
     - Concentration units such as `percent`, `permille`, `pertenthousand`, `ppm` (*parts per million*), `ppb` (*parts per billion*) and `ppt` (*parts per trillion*) are already defined in [Unitful.jl](https://github.com/JuliaPhysics/Unitful.jl) (since v1.19), and are used here as they are.
-  - Carbonation:
-    - `vols`, standing for *volumes of CO₂* (at 0 °C and 1 atm) dissolved per volume of beer, as the reference unit for dimension 𝐂𝐁. This is the BeerJSON unit `"vols"`.
+  - Dissolved gases (volumes of gas, at 0 °C and 1 atm, dissolved per volume of beer):
+    - `volsCO2` (or `volsCO₂`), standing for *volumes of CO₂*, as the reference unit for dimension 𝐂𝐁. This is what the BeerJSON unit `"vols"` measures.
+    - `volsN2` (or `volsN₂`), standing for *volumes of N₂*, as in nitro beers, as the reference unit for dimension 𝐍𝐆.
+    - `vols`, standing for *volumes of gas* of any kind, as the reference unit for dimension 𝐃𝐆.
+    - Each gas has a dimension of its own, so that volumes of different gases cannot be added or converted into each other by accident; the equivalence `GasVolume` converts them to and from `vols`.
   - pH:
     - `pH⁺` is a logarithmic unit standing for the *power of hydrogen*.
     - `pwrH` serves as an alias for `pH⁺`
@@ -131,16 +136,26 @@ julia> uconvert(u"ppm", 1u"g/l", DensityConcentration())
 1000.0 ppm
 ```
 
-### Carbonation and density equivalence
+### Dissolved gases and density equivalences
 
-Carbonation is usually given in volumes of CO₂ per volume of beer, but sometimes as the mass of dissolved CO₂ per volume, in g/l. For the equivalence between these, we define the *equivalence type* `CarbonationDensity`, based on the density of CO₂ at 0 °C and 1 atm, so that 1 vols is equivalent to 1.977 g/l. For example
+Carbonation is usually given in volumes of CO₂ per volume of beer, but sometimes as the mass of dissolved CO₂ per volume, in g/l. For the equivalence between these, we define the *equivalence type* `CarbonationDensity`, based on the density of CO₂ at 0 °C and 1 atm, so that 1 volsCO2 is equivalent to 1.977 g/l. Similarly, for the N₂ in nitro beers, `NitrogenationDensity` is based on the density of N₂ at 0 °C and 1 atm, so that 1 volsN2 is equivalent to 1.2506 g/l. For example
 
 ```julia
-julia> uconvert(u"g/l", 2.5u"vols", CarbonationDensity())
+julia> uconvert(u"g/l", 2.5u"volsCO2", CarbonationDensity())
 4.9425 g L⁻¹
 
-julia> uconvert(u"vols", 5u"g/l", CarbonationDensity())
-2.529084471421345 vols
+julia> uconvert(u"volsCO2", 5u"g/l", CarbonationDensity())
+2.529084471421345 volsCO₂
+
+julia> uconvert(u"mg/l", 0.02u"volsN2", NitrogenationDensity())
+25.012 mg L⁻¹
+```
+
+The equivalence `GasVolume` relates the volumes of each gas to the volumes of dissolved gas of any kind, `vols`, for instance to get the total volume of gas in a nitro beer:
+
+```julia
+julia> uconvert(u"vols", 1.2u"volsCO2", GasVolume()) + uconvert(u"vols", 0.02u"volsN2", GasVolume())
+1.22 vols
 ```
 
 ### Bitterness and density equivalence
@@ -161,9 +176,9 @@ This is an approximation: other compounds also absorb at the wavelength used, so
 
 - [x] Proper documentation.
 
-- [x] Implement carbonation units (`vols`, volumes of CO₂ per volume of beer) and their equivalence with density (g/l).
+- [x] Implement carbonation units (`volsCO2`, volumes of CO₂ per volume of beer) and their equivalence with density (g/l).
 
-- [ ] Volumes of other gases, such as N₂, for nitro beers.
+- [x] Volumes of other gases, such as N₂, for nitro beers (`volsN2`), and of dissolved gas in total (`vols`).
 
 - [x] Equivalence between `mg/l` and `IBU`.
 
