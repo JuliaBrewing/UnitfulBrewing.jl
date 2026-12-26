@@ -19,7 +19,8 @@ using Unitful
 using UnitfulEquivalences: Equivalence, dimtype, @eqrelation
 import UnitfulEquivalences: edconvert
 
-export DensityConcentration, SugarGravity, SugarGravityQuad, CarbonationDensity
+export DensityConcentration, SugarGravity, SugarGravityQuad, CarbonationDensity,
+    BitternessDensity
 
 # New dimensions
 @dimension 𝐂𝐋   "𝐂𝐋"     Color
@@ -114,7 +115,10 @@ const ebc = EBC
 @refunit    vols    "vols"      VolumesOfCO2        𝐂𝐁                  false
 
 # International Bitterness Unit
-
+# Ref: ASBC Methods of Analysis, Beer-23 (Beer Bitterness), and EBC Analytica 9.8
+# (Bitterness of Beer): 1 IBU (or BU) = 50 × the absorbance at 275 nm of an
+# iso-octane extract of acidified beer. The factor 50 makes it approximately equal
+# to the concentration of iso-alpha acids in mg/L; see BitternessDensity.
 @refunit    IBU     "IBU"       InternationalBitternessUnit 𝐁𝐓      false
 
 # Concentration units
@@ -241,6 +245,38 @@ julia> uconvert(u"vols", 5u"g/l", CarbonationDensity())
 struct CarbonationDensity <: Equivalence end
 
 @eqrelation CarbonationDensity Unitful.Density / Carbonation = 1.977u"g/l" / vols
+
+"""
+    BitternessDensity()
+
+Equivalence to convert between bitterness, in International Bitterness Units
+(`IBU`), and the concentration of iso-alpha acids, so that 1 IBU is equivalent
+to 1 mg/L of iso-alpha acids.
+
+This is an approximation. The IBU is defined by an absorbance measurement, with
+a factor chosen so that it approximately equals the concentration of iso-alpha
+acids in mg/L. Other compounds also absorb at that wavelength, so the IBU tends
+to overestimate the iso-alpha acids, for instance in aged or heavily dry-hopped
+beers.
+
+# References
+
+- ASBC Methods of Analysis, Beer-23 (Beer Bitterness), and EBC Analytica 9.8
+  (Bitterness of Beer): 1 IBU = 50 × the absorbance at 275 nm of an iso-octane
+  extract of acidified beer.
+
+# Examples
+
+```jldoctest
+julia> uconvert(u"mg/l", 35u"IBU", BitternessDensity())
+35 mg L⁻¹
+julia> uconvert(u"IBU", 0.02u"g/l", BitternessDensity())
+20.0 IBU
+```
+"""
+struct BitternessDensity <: Equivalence end
+
+@eqrelation BitternessDensity Unitful.Density / Bitterness = 1u"mg/l" / IBU
 
 """
     SugarGravity()

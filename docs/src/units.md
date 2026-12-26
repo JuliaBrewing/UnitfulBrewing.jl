@@ -65,6 +65,8 @@ julia> round(u"°L", 20u"SRM", digits=2)
 |:----- |:----------------------------- |:---------- |
 | `IBU` | International Bitterness Unit | reference unit for `𝐁𝐓` |
 
+Use the equivalence [`BitternessDensity`](@ref) to convert to and from the concentration of iso-alpha acids, in mg/l.
+
 ## Diastatic power
 
 | Unit       | Name                   | Definition |

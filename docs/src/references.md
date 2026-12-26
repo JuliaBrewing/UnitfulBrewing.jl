@@ -44,6 +44,15 @@ Where no original source was found, this is said explicitly.
   <https://en.wikipedia.org/wiki/Standard_Reference_Method>. Its original source was not
   found. The fit is good for pale colors and worsens for dark ones.
 
+## Bitterness
+
+- **`IBU`**: 50 × the absorbance at 275 nm of an iso-octane extract of acidified beer,
+  in ASBC Methods of Analysis, Beer-23 (Beer Bitterness), and EBC Analytica 9.8
+  (Bitterness of Beer). The factor 50 makes it approximately equal to the concentration
+  of iso-alpha acids in mg/L.
+- **[`BitternessDensity`](@ref)**, 1 IBU ≈ 1 mg/L of iso-alpha acids: follows from that
+  definition. It is an approximation, since other compounds also absorb at 275 nm.
+
 ## Diastatic power
 
 - **Windisch–Kolbach**, `°WK = 3.5 °Lintner − 16`: the usual approximate interconversion

@@ -95,4 +95,11 @@ end
     @test uconvert(u"g/l", 2.5u"vols", CarbonationDensity()) ≈ 4.9425u"g/l"
     @test uconvert(u"vols", 1.977u"g/l", CarbonationDensity()) ≈ 1u"vols"
     @test uconvert(u"vols", 4.9425u"kg/m^3", CarbonationDensity()) ≈ 2.5u"vols"
+
+    # bitterness and density of iso-alpha acids
+    @test uconvert(u"mg/l", 1u"IBU", BitternessDensity()) === 1u"mg/l"
+    @test uconvert(u"mg/l", 35u"IBU", BitternessDensity()) === 35u"mg/l"
+    @test uconvert(u"IBU", 0.02u"g/l", BitternessDensity()) ≈ 20u"IBU"
+    @test uconvert(u"IBU", 40u"mg/l", BitternessDensity()) == 40u"IBU"
+    @test_throws Unitful.DimensionError uconvert(u"mg/l", 1u"IBU")
 end

@@ -81,7 +81,7 @@ documentation, and next to each definition in the source code.
 
 Although degrees Plato and specific gravity measure different things, they are both used for estimating the amount of fermentables in the wort. In fact, it is common to treat them interchangeably, according to suitable nonlinear relations between them. In order to account for that, we use here the package [UnitfulEquivalences.jl](https://github.com/sostock/UnitfulEquivalences.jl). We implement two equivalences, one according to a rational equation and another according to a quadratic equation.
 
-The bitterness in beer, in turn, is usually expressed in the `IBU` scale, which stands for *International Bitterness Units*. This is usually associated with `mg/l` of iso-alpha acids. With this in mind, we plan to implement an equivalence relation between these quantities, with `1 IBU` being equivalent to `1 mg/l` (of iso-alpha acids). This equivalence is not available yet.
+The bitterness in beer, in turn, is usually expressed in the `IBU` scale, which stands for *International Bitterness Units*. This is usually associated with `mg/l` of iso-alpha acids. With this in mind, we also implement an equivalence relation between these quantities, with `1 IBU` being equivalent to `1 mg/l` (of iso-alpha acids).
 
 Similarly, as it is commonly done in the brewing community (and in other fields considering small quantities of solutes dissolved in water), `ppm` and `mg/l` are also treated interchangeably.
 
@@ -143,6 +143,20 @@ julia> uconvert(u"vols", 5u"g/l", CarbonationDensity())
 2.529084471421345 vols
 ```
 
+### Bitterness and density equivalence
+
+The IBU is defined by an absorbance measurement, with a factor chosen so that it approximately equals the concentration of iso-alpha acids in mg/l. For the equivalence between these, we define the *equivalence type* `BitternessDensity`, so that 1 IBU is equivalent to 1 mg/l of iso-alpha acids. For example
+
+```julia
+julia> uconvert(u"mg/l", 35u"IBU", BitternessDensity())
+35 mg L⁻¹
+
+julia> uconvert(u"IBU", 0.02u"g/l", BitternessDensity())
+20.0 IBU
+```
+
+This is an approximation: other compounds also absorb at the wavelength used, so the IBU tends to overestimate the iso-alpha acids, for instance in aged or heavily dry-hopped beers.
+
 ## Things to do
 
 - [x] Proper documentation.
@@ -151,7 +165,7 @@ julia> uconvert(u"vols", 5u"g/l", CarbonationDensity())
 
 - [ ] Volumes of other gases, such as N₂, for nitro beers.
 
-- [ ] Equivalence between `mg/l` and `IBU`.
+- [x] Equivalence between `mg/l` and `IBU`.
 
 - [ ] Maybe more quantities and units, see for instance the Appendix in [Brewing Science and practice, by D. E. Briggs, C. A. Boulton, P. A. Brookes and R. Stevens, Woodhead Publishing Limited and CRC Press LLC 2004](https://www.amazon.com/Brewing-Practice-Publishing-Technology-Nutrition/dp/1855734907).
 
