@@ -3,7 +3,7 @@ uuid = "0971afc3-6d60-4b49-b3a1-be0ef054b0bb"
 license = "MIT"
 desc = "Brewing units extension for Unitful"
 authors = ["Ricardo Rosa <rmsrosa@gmail.com>"]
-version = "0.2.0"
+version = "0.2.1"
 
 [deps]
 Unitful = "1986cc42-f94f-5a68-af5c-568840ba703d"

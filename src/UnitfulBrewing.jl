@@ -19,7 +19,8 @@ using Unitful
 using UnitfulEquivalences: Equivalence, dimtype, @eqrelation
 import UnitfulEquivalences: edconvert
 
-export DensityConcentration, SugarGravity, SugarGravityQuad, CarbonationDensity,
+export DensityConcentration, SugarGravityEquivalence, SugarGravity, SugarGravityQuad,
+    CarbonationDensity,
     NitrogenationDensity, GasVolume, BitternessDensity
 
 # New dimensions
@@ -345,6 +346,29 @@ struct BitternessDensity <: Equivalence end
 @eqrelation BitternessDensity Unitful.Density / Bitterness = 1u"mg/l" / IBU
 
 """
+    SugarGravityEquivalence <: Equivalence
+
+Supertype of the equivalences between Sugar Contents and Specific Gravity quantities,
+[`SugarGravity`](@ref) and [`SugarGravityQuad`](@ref).
+
+Use it to accept any of them, or a new one defined elsewhere, in a field or a method
+signature. A new sugar↔gravity equivalence is a subtype with the two `edconvert`
+methods, from gravity to sugar contents and back.
+
+# Examples
+
+```jldoctest
+julia> SugarGravityQuad() isa SugarGravityEquivalence
+true
+julia> struct Models; gravity::SugarGravityEquivalence; end
+
+julia> uconvert(u"°P", 1.040u"sg", Models(SugarGravity()).gravity)
+9.961538461538483 °P
+```
+"""
+abstract type SugarGravityEquivalence <: Equivalence end
+
+"""
     SugarGravity()
 
 Equivalence to convert between Sugar Contents and Specific Gravity quantities.
@@ -374,7 +398,7 @@ julia> uconvert(u"°P", 40u"gu", SugarGravity())
   <https://byo.com/?p=14253>, which gives it as one of the simpler of several proposed
   relations; its original source was not found.
 """
-struct SugarGravity <: Equivalence end
+struct SugarGravity <: SugarGravityEquivalence end
 
 edconvert(::dimtype(SugarContents), x::Unitful.DimensionlessQuantity,
     ::SugarGravity) = 259 * (1 - 1 / uconvert(sg, x).val) * °P
@@ -420,7 +444,7 @@ julia> uconvert(u"°P", 40u"gu", SugarGravityQuad())
   which attributes this quadratic fit to Robbins (1975); the original publication was not
   found.
 """
-struct SugarGravityQuad <: Equivalence end
+struct SugarGravityQuad <: SugarGravityEquivalence end
 
 edconvert(::dimtype(SugarContents), x::Unitful.DimensionlessQuantity,
     ::SugarGravityQuad) = gu_to_plato(uconvert(gu, x).val) * °P

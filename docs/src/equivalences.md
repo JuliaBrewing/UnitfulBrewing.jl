@@ -34,6 +34,10 @@ which, in gravity units ``\text{gu} = 1000(\text{sg} - 1)``, reads
 \text{Plato} = 0.25802\,\text{gu} - 0.00020535\,\text{gu}^2.
 ```
 
+Both are subtypes of [`SugarGravityEquivalence`](@ref), so a field or a method signature
+typed with it accepts either of them, or a new sugar↔gravity equivalence defined in another
+package as a subtype with its two `edconvert` methods.
+
 Both work in either direction and with any of the units `°P`, `Brix`, `Balling`, `sg` and `gu`:
 
 ```jldoctest

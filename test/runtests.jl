@@ -90,6 +90,14 @@ end
     @test uconvert(u"kg/l", 10u"percent", DensityConcentration()) === (1//10)u"kg/l"
     @test uconvert(u"ppm", 1u"mg/l", DensityConcentration()) === 1.0u"ppm"
 
+    # the sugar↔gravity equivalences share an exported supertype
+    @test SugarGravityEquivalence <: UnitfulBrewing.Equivalence
+    @test isabstracttype(SugarGravityEquivalence)
+    @test SugarGravity <: SugarGravityEquivalence
+    @test SugarGravityQuad <: SugarGravityEquivalence
+    @test :SugarGravityEquivalence in names(UnitfulBrewing)
+    @test !(CarbonationDensity <: SugarGravityEquivalence)
+
     # sugar contents and gravity with SugarGravity
     @test uconvert(u"sg", 10u"°P", SugarGravity()) ≈ 1.0401606425u"sg"
     @test uconvert(u"gu", 10u"°P", SugarGravity()) ≈ 40.160642u"gu"
