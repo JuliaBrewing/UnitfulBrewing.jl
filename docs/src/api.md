@@ -7,6 +7,7 @@ UnitfulBrewing
 ## Equivalences
 
 ```@docs
+SugarGravityEquivalence
 SugarGravity
 SugarGravityQuad
 DensityConcentration
